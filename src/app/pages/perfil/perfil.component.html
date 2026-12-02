@@ -17,7 +17,7 @@
         <div class="card-body text-center">
           <div class="position-relative d-inline-block mb-3">
             <img
-              [src]="fotoPreviewUrl() || 'assets/img/avatar-padrao.png'"
+              [src]="fotoPreviewUrl() || 'images/logo.png'"
               alt="Foto de Perfil"
               class="rounded-circle border shadow-sm"
               style="width: 140px; height: 140px; object-fit: cover;"
@@ -197,19 +197,6 @@
                 class="form-control"
                 formControlName="bairro"
               />
-            </div>
-
-            <div class="col-md-4">
-              <label for="zonaDescricao" class="form-label">Zona</label>
-              <select id="zonaDescricao" class="form-select" formControlName="zonaDescricao">
-                <option value="">Selecione...</option>
-                <option value="Norte">Norte</option>
-                <option value="Sul">Sul</option>
-                <option value="Leste">Leste</option>
-                <option value="Oeste">Oeste</option>
-                <option value="Centro">Centro</option>
-                <option value="Rural">Rural</option>
-              </select>
             </div>
 
             <div class="col-md-9">

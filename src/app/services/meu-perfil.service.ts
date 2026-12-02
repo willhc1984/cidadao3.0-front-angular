@@ -32,8 +32,8 @@ export class MeuPerfilService {
     return this.http.get(`${this.apiUrlFoto}/remove/${fotoId}`);
   }
 
-  getFotoUrl(fotoId: number): string{
-    return `${this.apiUrlFoto}/${fotoId}`;
+  getFotoBlob(fotoId: number): Observable<Blob>{
+    return this.http.get(`${this.apiUrlFoto}/${fotoId}`, { responseType: 'blob'});
   }
 
   alterarSenha(novaSenha: string): Observable<{ ok: boolean }>{

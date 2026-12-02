@@ -47,7 +47,7 @@ export class PerfilComponent implements OnInit{
 
   senhaForm: FormGroup = this.fb.group({
     novaSenha: ['', [Validators.required, Validators.minLength(6)]],
-    confirmaeSenha: ['', [Validators.required]]
+    confirmarSenha: ['', [Validators.required]]
   });
 
   private carregarDados(): void{
@@ -62,7 +62,7 @@ export class PerfilComponent implements OnInit{
         const idFoto = dados.fotoFileId || null;
         this.fotoFileId.set(idFoto);
         if(idFoto){
-          this.fotoPreviewUrl.set(`${this.perfilService.getFotoUrl(idFoto)}?t=${Date.now()}`);
+          this.carregarFotoPreview(idFoto);
         }
       },
       error: (erro) => {
@@ -93,6 +93,16 @@ export class PerfilComponent implements OnInit{
 
   configurarBuscaCep() {
 
+  }
+
+  carregarFotoPreview(idFoto: number): void{
+    this.perfilService.getFotoBlob(idFoto).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        this.fotoPreviewUrl.set(objectUrl);
+      },
+      error: () => this.fotoPreviewUrl.set(null)
+    });
   }
 
   private extrairMensagemErro(erro: any, fallback: string): string {
