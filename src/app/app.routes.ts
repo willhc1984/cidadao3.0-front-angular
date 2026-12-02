@@ -33,6 +33,10 @@ export const routes: Routes = [
             {
                 path: 'meus-atendimentos/:id',
                 loadComponent: () => import('./pages/meus-atendimentos-detalhes/meus-atendimentos-detalhes.component').then(m => m.MeusAtendimentosDetalhesComponent)
+            },
+            {
+                path: 'meu-perfil',
+                loadComponent: () => import('./pages/perfil/perfil.component').then(m => m.PerfilComponent)
             }
         ]
     }

@@ -33,7 +33,6 @@ export class MeusAtendimentosComponent {
       }
     })
     this.carregarAtendimentos();
-    this.carregarNomeCidadao();
   }
 
   carregarAtendimentos(){
@@ -43,25 +42,26 @@ export class MeusAtendimentosComponent {
       .set('page', this.currentPage())
       .set('pageLength', this.pageSize());
 
-  // Requisição para o endpoint Java Spring
-  this.atendimentoService.buscarAtendimentos(this.currentPage(), this.pageSize()).subscribe({
-    next: (res) => {
-        // O PageDTO do Java retorna 'elements', 'totalPages', 'totalElements'
-        this.atendimentos.set(res.elements || []);
-        this.totalPages.set(res.totalPages);
-        this.totalElements.set(res.totalElements || 0);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Erro ao buscar atendimentos do cidadão: ', err);
-        this.isLoading.set(false);
-      }
-    })
+    // Requisição para o endpoint Java Spring
+    this.atendimentoService.buscarAtendimentos(this.currentPage(), this.pageSize()).subscribe({
+      next: (res) => {
+          // O PageDTO do Java retorna 'elements', 'totalPages', 'totalElements'
+          this.atendimentos.set(res.elements || []);
+          this.totalPages.set(res.totalPages);
+          this.totalElements.set(res.totalElements || 0);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          console.error('Erro ao buscar atendimentos do cidadão: ', err);
+          this.isLoading.set(false);
+        }
+      })
   };
+    
 
   // Método disparado pelos botões de paginação HTML
   mudarPagina(novaPagina: number) {
-    if(novaPagina >= 0 && novaPagina <this.totalPages()){
+    if(novaPagina >= 0 && novaPagina < this.totalPages()){
       this.currentPage.set(novaPagina);
       this.carregarAtendimentos();
     }
@@ -105,8 +105,4 @@ export class MeusAtendimentosComponent {
     this.carregarAtendimentos();
   }
 
-  carregarNomeCidadao() {
-    const nomeSalvo = localStorage.getItem('usuario_nome') || 'Cidadão';
-    this.nomeCidadao.set(nomeSalvo);
-  }
 }

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { AuthenticationRequest } from '../models/authentication-request';
 import { map, Observable, tap } from 'rxjs';
 import { AuthenticationResponse } from '../models/authentication-response';
+import { DadosCidadaoResponse } from '../models/dados-cidadao-response';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +28,11 @@ export class AuthenticationService {
     );
   }
 
+  // Endpoint dos dados do cidadao logado
+  getDadosCidadao(): Observable<DadosCidadaoResponse>{
+    return this.http.get<any>('http://localhost:8081/atendimentos/cidadao/dados');
+  }
+
   logout(){
     this.token = null;
     localStorage.removeItem('jwt_token');
@@ -36,8 +42,4 @@ export class AuthenticationService {
     localStorage.removeItem('foto_cidadao');
   }
 
-  // Endpoint dos dados do cidadao logado
-  getDadosCidadao(): Observable<{ nome: string; fotoBase64: string | null; fotoContentType: string | null; pronomeDeTratamento: String | null}>{
-    return this.http.get<any>('http://localhost:8081/atendimentos/cidadao/dados');
-  }
 }

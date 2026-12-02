@@ -28,7 +28,7 @@ export const cidadaoRoleInterceptor: HttpInterceptorFn = (req, next) => {
           }else{
             localStorage.removeItem('jwt_token');
             localStorage.removeItem('possui_role');
-            alert.errorModal('Acesso negado', 'Usuário não validadao.');
+            alert.errorModal('Acesso negado', 'Usuário não validado.');
             router.navigate(['/login']);
           }
         }

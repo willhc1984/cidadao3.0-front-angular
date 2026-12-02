@@ -109,9 +109,10 @@
               <select id="pageSizeSelect" class="form-select form-select-sm"
                 style="width: 80px;" (change)="mudarPageSize($event)">
                 <option value="5" [selected]="pageSize() === 5">5</option>
-                <option value="15" [selected]="pageSize() === 15">15</option>
-                <option value="25" [selected]="pageSize() === 25">25</option>
-                <option value="50" [selected]="pageSize() === 50">50</option>
+                <option value="10" [selected]="pageSize() === 10">10</option>
+                <option value="20" [selected]="pageSize() === 20">20</option>
+                <option value="40" [selected]="pageSize() === 40">40</option>
+                <option value="80" [selected]="pageSize() === 80">80</option>
               </select>
               <span class="small text-muted">registros</span>
             </div>

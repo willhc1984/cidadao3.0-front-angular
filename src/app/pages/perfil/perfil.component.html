@@ -1,0 +1,254 @@
+<div class="container-fluid py-4 pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0"><i class="bi bi-person-gear me-2"></i>Meu Perfil</h3>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">
+      <i class="bi bi-arrow-left me-1"></i> Voltar
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <!-- Coluna Esquerda: Foto de Perfil e Alteração de Senha -->
+    <div class="col-lg-4">
+      <!-- Card Foto de Perfil -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-camera me-1"></i> Foto de Perfil
+        </div>
+        <div class="card-body text-center">
+          <div class="position-relative d-inline-block mb-3">
+            <img
+              [src]="fotoPreviewUrl() || 'assets/img/avatar-padrao.png'"
+              alt="Foto de Perfil"
+              class="rounded-circle border shadow-sm"
+              style="width: 140px; height: 140px; object-fit: cover;"
+            />
+          </div>
+
+          <div class="d-flex justify-content-center gap-2">
+            <label class="btn btn-sm btn-outline-primary mb-0" [class.disabled]="isLoading()">
+              <i class="bi bi-upload me-1"></i> Escolher Foto
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                [disabled]="isLoading()"
+                (change)="onSelecionarFoto($event)"
+              />
+            </label>
+
+            @if (fotoFileId()) {
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                [disabled]="isLoading()"
+                (click)="onRemoverFoto()"
+                title="Remover foto"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            }
+          </div>
+          <small class="text-muted d-block mt-2">
+            Após enviar ou remover, clique em <strong>Salvar Perfil</strong>.
+          </small>
+        </div>
+      </div>
+
+      <!-- Card Alterar Senha -->
+      <div class="card shadow-sm">
+        <div class="card-header fw-semibold">
+          <i class="bi bi-key me-1"></i> Alterar Senha
+        </div>
+        <div class="card-body">
+          <form [formGroup]="senhaForm" (ngSubmit)="alterarSenha()">
+            <div class="mb-3">
+              <label for="novaSenha" class="form-label">Nova Senha *</label>
+              <input
+                id="novaSenha"
+                type="password"
+                class="form-control"
+                formControlName="novaSenha"
+                placeholder="Mínimo 6 caracteres"
+                [class.is-invalid]="senhaForm.get('novaSenha')?.invalid && senhaForm.get('novaSenha')?.touched"
+              />
+              @if (senhaForm.get('novaSenha')?.touched && senhaForm.get('novaSenha')?.errors?.['required']) {
+                <div class="invalid-feedback">Informe a nova senha.</div>
+              }
+              @if (senhaForm.get('novaSenha')?.touched && senhaForm.get('novaSenha')?.errors?.['minlength']) {
+                <div class="invalid-feedback">A senha deve ter no mínimo 6 caracteres.</div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmarSenha" class="form-label">Confirmar Nova Senha *</label>
+              <input
+                id="confirmarSenha"
+                type="password"
+                class="form-control"
+                formControlName="confirmarSenha"
+                [class.is-invalid]="senhaForm.get('confirmarSenha')?.invalid && senhaForm.get('confirmarSenha')?.touched"
+              />
+              @if (senhaForm.get('confirmarSenha')?.touched && senhaForm.get('confirmarSenha')?.errors?.['required']) {
+                <div class="invalid-feedback">Confirme a nova senha.</div>
+              }
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-warning w-100"
+              [disabled]="senhaForm.invalid || isSalvandoSenha()"
+            >
+              @if (isSalvandoSenha()) {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                Atualizando...
+              } @else {
+                <i class="bi bi-check-lg me-1"></i> Atualizar Senha
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita: Nome e Endereço -->
+    <div class="col-lg-8">
+      <form [formGroup]="perfilForm" (ngSubmit)="salvarPerfil()" class="card shadow-sm">
+        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-person-vcard me-1"></i> Dados Cadastrais e Endereço</span>
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+          }
+        </div>
+
+        <div class="card-body">
+          <!-- Nome -->
+          <div class="mb-4">
+            <label for="nome" class="form-label">Nome Completo *</label>
+            <input
+              id="nome"
+              type="text"
+              class="form-control"
+              formControlName="nome"
+              [class.is-invalid]="perfilForm.get('nome')?.invalid && perfilForm.get('nome')?.touched"
+            />
+            @if (perfilForm.get('nome')?.touched && perfilForm.get('nome')?.errors?.['required']) {
+              <div class="invalid-feedback">O nome é obrigatório.</div>
+            }
+            @if (perfilForm.get('nome')?.touched && perfilForm.get('nome')?.errors?.['minlength']) {
+              <div class="invalid-feedback">O nome deve ter pelo menos 3 caracteres.</div>
+            }
+          </div>
+
+          <!-- Endereço -->
+          <h6 class="text-muted border-bottom pb-2 mb-3">Endereço</h6>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label for="cep" class="form-label">CEP</label>
+              <input
+                id="cep"
+                type="text"
+                class="form-control"
+                formControlName="cep"
+                mask="00000-000"
+                placeholder="00000-000"
+                [class.is-invalid]="cepNaoEncontrado()"
+              />
+              @if (cepNaoEncontrado()) {
+                <div class="invalid-feedback">CEP não encontrado.</div>
+              }
+            </div>
+
+            <div class="col-md-7">
+              <label for="logradouro" class="form-label">Logradouro</label>
+              <input
+                id="logradouro"
+                type="text"
+                class="form-control"
+                formControlName="logradouro"
+              />
+            </div>
+
+            <div class="col-md-2">
+              <label for="numeroLogradouro" class="form-label">Número</label>
+              <input
+                #inputNumero
+                id="numeroLogradouro"
+                type="number"
+                class="form-control"
+                formControlName="numeroLogradouro"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label for="complemento" class="form-label">Complemento</label>
+              <input
+                id="complemento"
+                type="text"
+                class="form-control"
+                formControlName="complemento"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label for="bairro" class="form-label">Bairro</label>
+              <input
+                id="bairro"
+                type="text"
+                class="form-control"
+                formControlName="bairro"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label for="zonaDescricao" class="form-label">Zona</label>
+              <select id="zonaDescricao" class="form-select" formControlName="zonaDescricao">
+                <option value="">Selecione...</option>
+                <option value="Norte">Norte</option>
+                <option value="Sul">Sul</option>
+                <option value="Leste">Leste</option>
+                <option value="Oeste">Oeste</option>
+                <option value="Centro">Centro</option>
+                <option value="Rural">Rural</option>
+              </select>
+            </div>
+
+            <div class="col-md-9">
+              <label for="cidade" class="form-label">Cidade</label>
+              <input
+                id="cidade"
+                type="text"
+                class="form-control"
+                formControlName="cidade"
+              />
+            </div>
+
+            <div class="col-md-3">
+              <label for="siglaUf" class="form-label">UF</label>
+              <input
+                id="siglaUf"
+                type="text"
+                class="form-control text-uppercase"
+                formControlName="siglaUf"
+                maxlength="2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="isLoading()" (click)="cancelar()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="perfilForm.invalid || isLoading()">
+            @if (isLoading()) {
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Salvando...
+            } @else {
+              <i class="bi bi-floppy me-1"></i> Salvar Perfil
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

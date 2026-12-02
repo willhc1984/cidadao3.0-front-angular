@@ -3,14 +3,14 @@ import { Component, inject, OnInit, signal, ViewChild, ElementRef, viewChild } f
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SweetAlertService } from '../../services/sweet-alert.service';
-import { debounce, debounceTime, distinctUntilChanged, filter, finalize, map, switchMap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, finalize, map, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { PreCadastroService } from '../../services/pre-cadastro.service';
 import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
 
 @Component({
   selector: 'app-pre-cadastro',
-  imports: [CommonModule, ReactiveFormsModule, NgxMaskDirective, NgxMaskPipe],
+  imports: [CommonModule, ReactiveFormsModule, NgxMaskDirective],
   templateUrl: './pre-cadastro.component.html',
   styleUrl: './pre-cadastro.component.scss'
 })

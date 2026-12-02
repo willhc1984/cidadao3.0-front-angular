@@ -1,10 +1,11 @@
 import { Component, effect, inject, input, OnInit, output, signal } from '@angular/core';
 import { AuthenticationService } from '../../services/authentication.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [CommonModule, RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
@@ -16,6 +17,7 @@ export class HeaderComponent implements OnInit{
 
   // Signal para guardar o nome do usuário logado
   nomeUsuario = signal<string>('');
+  dataDeCadastro = signal<string>('');
   // Signal para guardar a string da foto
   fotoUsuario = signal<string>('images/user.jpg');
 
@@ -32,8 +34,13 @@ export class HeaderComponent implements OnInit{
   carregarDadosUsuario(): void {
     this.authService.getDadosCidadao().subscribe({
       next: (dados) => {
+
         if(dados.nome){
           this.nomeUsuario.set(dados.pronomeDeTratamento + ' ' + dados.nome);
+        };
+
+        if(dados.dataDeCadastro){
+          this.dataDeCadastro.set(dados.dataDeCadastro.replace(' ', 'T'));
         }
 
         if(dados.fotoBase64 && dados.fotoContentType){

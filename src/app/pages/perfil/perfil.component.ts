@@ -1,0 +1,102 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { SweetAlertService } from '../../services/sweet-alert.service';
+import { HttpClient } from '@angular/common/http';
+import { MeuPerfilService } from '../../services/meu-perfil.service';
+import { finalize } from 'rxjs';
+
+@Component({
+  selector: 'app-perfil',
+  imports: [ReactiveFormsModule],
+  templateUrl: './perfil.component.html',
+  styleUrl: './perfil.component.scss'
+})
+
+export class PerfilComponent implements OnInit{
+
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private alert = inject(SweetAlertService);
+  private http = inject(HttpClient);
+  private perfilService = inject(MeuPerfilService);
+
+  // Signals para controle de tela
+  isLoading = signal(false);
+  isSalvandoSenha = signal(false);
+  cepNaoEncontrado = signal(false);
+  fotoPreviewUrl = signal<string | null>(null);
+  fotoFileId = signal<number | null>(null);
+
+  ngOnInit(): void {
+    this.carregarDados();
+    this.configurarBuscaCep();
+  }
+
+  // Formulário
+  perfilForm: FormGroup = this.fb.group({
+    nome: ['', [Validators.required, Validators.minLength(3)]],
+    cep: [''],
+    logradouro: [''],
+    numeroLogradouro: [''],
+    complemento: [''],
+    bairro: [''],
+    cidade: [''],
+    siglaUf: [''],
+  });
+
+  senhaForm: FormGroup = this.fb.group({
+    novaSenha: ['', [Validators.required, Validators.minLength(6)]],
+    confirmaeSenha: ['', [Validators.required]]
+  });
+
+  private carregarDados(): void{
+    this.isLoading.set(true);
+    this.perfilService.getMeuPerfil().pipe(
+      finalize(() => this.isLoading.set(false))
+    ).subscribe({
+      next: (dados) => {
+        // emitEvent: false evita disparar a consulta ViaCEP ao carregar dados 
+        this.perfilForm.patchValue(dados, { emitEvent: false });
+
+        const idFoto = dados.fotoFileId || null;
+        this.fotoFileId.set(idFoto);
+        if(idFoto){
+          this.fotoPreviewUrl.set(`${this.perfilService.getFotoUrl(idFoto)}?t=${Date.now()}`);
+        }
+      },
+      error: (erro) => {
+        this.alert.errorModal('Atenção', this.extrairMensagemErro(erro, 'Ocorreu um erro ao salvar seu perfil'))
+      }
+    });
+  }
+
+  salvarPerfil(){
+
+  }
+
+  alterarSenha(){
+
+  }
+
+  onSelecionarFoto(event: Event){
+
+  }
+
+  onRemoverFoto(){
+
+  }
+
+  cancelar(): void {
+
+  }
+
+  configurarBuscaCep() {
+
+  }
+
+  private extrairMensagemErro(erro: any, fallback: string): string {
+    return erro.error?.message || erro.error?.detail || fallback;
+  }
+
+}
