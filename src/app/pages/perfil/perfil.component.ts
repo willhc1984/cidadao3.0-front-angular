@@ -21,6 +21,9 @@ export class PerfilComponent implements OnInit{
   private http = inject(HttpClient);
   private perfilService = inject(MeuPerfilService);
 
+  // Guarda o DTO completo retornado em pela API em carregarDados()
+  private dadosCompletos: any = {};
+
   // Signals para controle de tela
   isLoading = signal(false);
   isSalvandoSenha = signal(false);
@@ -52,27 +55,57 @@ export class PerfilComponent implements OnInit{
 
   private carregarDados(): void{
     this.isLoading.set(true);
+
     this.perfilService.getMeuPerfil().pipe(
       finalize(() => this.isLoading.set(false))
     ).subscribe({
       next: (dados) => {
+        this.dadosCompletos = dados;
         // emitEvent: false evita disparar a consulta ViaCEP ao carregar dados 
         this.perfilForm.patchValue(dados, { emitEvent: false });
-
-        const idFoto = dados.fotoFileId || null;
-        this.fotoFileId.set(idFoto);
-        if(idFoto){
-          this.carregarFotoPreview(idFoto);
+        
+        this.fotoFileId.set(dados.fotoFileId || null);
+        
+        if(dados.fotoFileId?.base64Content){
+          const contentType = dados.fotoFile.contentType || 'image/jpeg';
+          this.fotoPreviewUrl.set(null);
+        }else{
+          this.fotoPreviewUrl.set(null);
         }
       },
       error: (erro) => {
-        this.alert.errorModal('Atenção', this.extrairMensagemErro(erro, 'Ocorreu um erro ao salvar seu perfil'))
+        this.alert.errorModal('Atenção', this.extrairMensagemErro(erro, 'Ocorreu um erro ao salvar seu perfil'));
       }
     });
   }
 
-  salvarPerfil(){
+  salvarPerfil(): void{ 
+    if(this.perfilForm.invalid){
+      this.perfilForm.markAllAsTouched();
+      return;
+    }
 
+    this.isLoading.set(true);
+
+    // Mantém todos os campos originais e sobrescreve apenas os editados
+    const payload = {
+      ...this.dadosCompletos,
+      ...this.perfilForm.value,
+      fotoFileId: this.fotoFileId
+    };
+
+    console.log(payload);
+
+    this.perfilService.atualizaMeuPerfil(payload).pipe(
+      finalize(() => this.isLoading.set(false))
+    ).subscribe({
+      next: () => {
+        this.alert.successModal('Perfil atualizado', 'Seus dados foram salvos.')
+      },
+      error: (erro) => {
+        this.alert.errorModal('Atenção', 'Ocorreu um eror ao salvar seus dados. Tente novamente.')
+      }
+    });
   }
 
   alterarSenha(){
