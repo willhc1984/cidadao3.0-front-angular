@@ -46,6 +46,9 @@ export class PerfilComponent implements OnInit{
     bairro: [''],
     cidade: [''],
     siglaUf: [''],
+    celular: [''],
+    email: [''],
+    localDeTrabalho: ['']
   });
 
   senhaForm: FormGroup = this.fb.group({
@@ -91,10 +94,8 @@ export class PerfilComponent implements OnInit{
     const payload = {
       ...this.dadosCompletos,
       ...this.perfilForm.value,
-      fotoFileId: this.fotoFileId
+      fotoFileId: this.fotoFileId()
     };
-
-    console.log(payload);
 
     this.perfilService.atualizaMeuPerfil(payload).pipe(
       finalize(() => this.isLoading.set(false))
@@ -108,8 +109,31 @@ export class PerfilComponent implements OnInit{
     });
   }
 
-  alterarSenha(){
+  alterarSenha(): void{
+    if(this.senhaForm.invalid){
+      this.senhaForm.markAllAsTouched();
+      return;
+    }
 
+    const { novaSenha, confirmarSenha } = this.senhaForm.value;
+    if(novaSenha != confirmarSenha){
+      this.alert.errorModal('Atenção', 'As senhas não conferem.');
+      return;
+    }
+
+    this.isSalvandoSenha.set(true);
+
+    this.perfilService.alterarSenha(novaSenha).pipe(
+      finalize(() => this.isSalvandoSenha.set(false))
+      ).subscribe({
+        next: () => {
+          this.senhaForm.reset();
+          this.alert.successModal('Senha alterada!', 'Sua nova senha já esta ativa.')
+        },
+        error: (erro) => {
+          this.alert.errorModal('Atenção', this.extrairMensagemErro(erro, 'Não foi possivel alterar sua senha.'));
+        }
+      });
   }
 
   onSelecionarFoto(event: Event){

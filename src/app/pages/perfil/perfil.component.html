@@ -114,7 +114,7 @@
     <div class="col-lg-8">
       <form [formGroup]="perfilForm" (ngSubmit)="salvarPerfil()" class="card shadow-sm">
         <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-person-vcard me-1"></i> Dados Cadastrais e Endereço</span>
+          <span><i class="bi bi-person-vcard me-1"></i> Dados Cadastrais</span>
           @if (isLoading()) {
             <span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
           }
@@ -138,6 +138,38 @@
               <div class="invalid-feedback">O nome deve ter pelo menos 3 caracteres.</div>
             }
           </div>
+
+          <!-- Contato -->
+          <h6 class="text-muted border-bottom pb-2 mb-3">Contato</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label for="celular" class="form-label">Telefone Celular</label>
+                <input
+                    id="celular"
+                    type="number"
+                    class="form-control"
+                    formControlName="celular"
+                />
+            </div>
+            <div class="col-md-5">
+                <label for="celular" class="form-label">E-mail</label>
+                <input
+                    id="email"
+                    type="email"
+                    class="form-control"
+                    formControlName="email"
+                />
+            </div>
+            <div class="col-md-4">
+                <label for="localDeTrabalho" class="form-label">Local de Trabalho</label>
+                <input
+                    id="localDeTrabalho"
+                    type="text"
+                    class="form-control"
+                    formControlName="localDeTrabalho"
+                />
+            </div>
+          </div>                    
 
           <!-- Endereço -->
           <h6 class="text-muted border-bottom pb-2 mb-3">Endereço</h6>
