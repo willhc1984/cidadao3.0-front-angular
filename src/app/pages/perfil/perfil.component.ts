@@ -1,19 +1,22 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SweetAlertService } from '../../services/sweet-alert.service';
 import { HttpClient } from '@angular/common/http';
 import { MeuPerfilService } from '../../services/meu-perfil.service';
-import { finalize } from 'rxjs';
+import { debounce, debounceTime, distinctUntilChanged, filter, finalize, map, switchMap } from 'rxjs';
+import { NgxMaskDirective } from 'ngx-mask';
 
 @Component({
   selector: 'app-perfil',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgxMaskDirective],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss'
 })
 
 export class PerfilComponent implements OnInit{
+
+  @ViewChild('inputNumero') inputNumero!: ElementRef;
 
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -71,7 +74,7 @@ export class PerfilComponent implements OnInit{
         
         if(dados.fotoFileId?.base64Content){
           const contentType = dados.fotoFile.contentType || 'image/jpeg';
-          this.fotoPreviewUrl.set(null);
+          this.fotoPreviewUrl.set(`data:${contentType};base64,${dados.fotofile.base64Content}`);
         }else{
           this.fotoPreviewUrl.set(null);
         }
@@ -144,12 +147,57 @@ export class PerfilComponent implements OnInit{
 
   }
 
-  cancelar(): void {
+  configurarBuscaCep(): void {
+    const cepControl = this.perfilForm.get('cep');
+    if(!cepControl) return;
 
+    cepControl.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged(),
+      map(cep => (cep ? cep.replace(/\D/g, '') : '')),
+      filter(cepLimpo => cepLimpo.length === 8),
+      switchMap(cepLimpo => this.http.get<any>(`https://viacep.com.br/ws/${cepLimpo}/json`))      
+    ).subscribe({
+      next: (dados) => {
+        console.log(dados);
+        if(!dados.erro){
+          this.cepNaoEncontrado.set(false);
+          this.preencherEndereco(dados);
+        }else{
+          this.cepNaoEncontrado.set(true);
+          this.limparCamposEndereco();
+        }
+      },
+      error: () => {
+        this.cepNaoEncontrado.set(true);
+        this.limparCamposEndereco();
+      }
+    });
   }
 
-  configurarBuscaCep() {
+  private preencherEndereco(dados: any): void{
+    this.perfilForm.patchValue({
+      logradouro: dados.logradouro,
+      bairro: dados.bairro,
+      cidade: dados.localidade,
+      siglaUf: dados.uf
+    }, { emitEvent: false });
 
+    setTimeout(() => {
+      if(this.inputNumero){
+        this.inputNumero.nativeElement.focus();
+      }
+    }, 100);
+  }
+
+
+  private limparCamposEndereco(): void{
+    this.perfilForm.patchValue({
+      logradouro: '',
+      bairro: '',
+      cidade: '',
+      siglaUf: '',
+    }, { emitEvent: false });
   }
 
   carregarFotoPreview(idFoto: number): void{
@@ -164,6 +212,10 @@ export class PerfilComponent implements OnInit{
 
   private extrairMensagemErro(erro: any, fallback: string): string {
     return erro.error?.message || erro.error?.detail || fallback;
+  }
+
+  cancelar(): void {
+    this.router.navigate(['/home']);
   }
 
 }
